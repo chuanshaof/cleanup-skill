@@ -1,6 +1,6 @@
 ---
 name: cleanup
-description: End-of-session cleanup. Recover what the user actually asked for from this session's transcript, then review the commits this session made against that intent, and propose fixes. Ignores uncommitted changes and other sessions' commits. Changes nothing until the user approves; never commits or pushes.
+description: End-of-session cleanup. Recover what the user actually asked for from this session's transcript, then review the commits this session made against that intent (bugs, redundancy, docs matching code), and propose fixes. Ignores uncommitted changes and other sessions' commits. Changes nothing until the user approves; never commits or pushes.
 disable-model-invocation: true
 argument-hint: "[max]"
 effort: max
@@ -15,8 +15,9 @@ does not.
 
 **Mode** (from the arguments: `$ARGUMENTS`):
 
-- No argument: **fast**. Single pass, no subagents, unless the session's
-  commits change more than 300 lines; then use the subagents as in full mode.
+- No argument: **fast**. You do the intent, bug and docs lenses in one pass;
+  only redundancy runs as a subagent. If the session's commits change more
+  than 300 lines, bugs also runs as a subagent.
 - `max`: **full**. Bug and redundancy reviews run as parallel subagents with
   deeper reading.
 
@@ -106,16 +107,28 @@ The review lenses:
    - Name both locations (new file:line, existing file:line) and the
      replacement. Do **not** invoke `simplify`: it applies fixes without
      approval.
+4. **Docs match code:** for each behavior, flag, default, name or command the
+   commits changed:
+   - Search docs at the commit (`git grep <term> <sha>`): README, docs/,
+     CLAUDE.md/AGENTS.md, CHANGELOG, docstrings, comments, --help/usage text,
+     skill or config descriptions, examples. Include files the commits did
+     not touch; stale docs usually live there.
+   - Flag docs that now describe the old behavior, and comments or docstrings
+     that contradict the code.
+   - Flag new user-facing behavior with no docs, where the repo documents
+     comparable features.
+   - Cite both sides (doc file:line, code file:line) and give the corrected
+     text.
 
 **How to run them:**
 
-- **Fast (300 changed lines or fewer):** do all three lenses yourself in one
-  pass. No subagents.
-- **Full, or fast over 300 lines:** do the intent lens yourself and spawn two
-  subagents in parallel, one for bugs and one for redundancy. Give each the
-  commit hashes and the lens text above, not your conclusions. Tell them to
-  read code at the commits (`git show`), ignore the working tree, and edit
-  nothing.
+- **Redundancy always runs as its own subagent**, in every mode.
+- **Intent and docs:** always yourself.
+- **Bugs:** yourself in fast mode with 300 changed lines or fewer; otherwise a
+  subagent.
+- Spawn the subagents in parallel. Give each the commit hashes and its lens
+  text above, not your conclusions. Tell them to read code at the commits
+  (`git show`), ignore the working tree, and edit nothing.
 
 Verify each finding against the code before reporting it. Drop anything you
 cannot point to a line for.
@@ -131,7 +144,7 @@ One report, most severe first:
 - [unanswered] <question>
 
 ## Findings
-1. <sha> <file:line> <severity: bug|scope|leftover|redundant> <problem>. Fix: <one line>.
+1. <sha> <file:line> <severity: bug|scope|leftover|redundant|docs> <problem>. Fix: <one line>.
 ```
 
 End with a numbered list of the proposed fixes.
