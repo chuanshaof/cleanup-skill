@@ -15,7 +15,8 @@ git clone https://github.com/chuanshaof/cleanup-skill.git
 cp -r cleanup-skill/cleanup ~/.claude/skills/
 ```
 
-Then type `/cleanup` at the end of a session.
+Then type `/cleanup` at the end of a session (fast), or `/cleanup max` for the
+full review.
 
 ## How it works
 
@@ -28,7 +29,8 @@ Then type `/cleanup` at the end of a session.
    scope creep; are constraints respected; do chat claims match reality;
    leftovers. A separate agent searches the repo for redundancy (re-implemented
    helpers, duplication, code made dead by the change). It also runs the
-   `code-review` skill at `max` for bugs.
+   `code-review` skill for bugs: at `high` by default, at `max` with
+   `/cleanup max` (many more reviewer agents, much slower).
 4. It reports findings and applies only the fixes you pick.
 
-Runs at max effort, so it is expensive. Use once per session.
+The main pass always runs at max effort. Use once per session.

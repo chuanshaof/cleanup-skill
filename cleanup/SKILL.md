@@ -2,6 +2,7 @@
 name: cleanup
 description: End-of-session cleanup. Recover what the user actually asked for from this session's transcript, then review everything changed this session against that intent at max effort, and propose fixes. Changes nothing until the user approves; never commits or pushes.
 disable-model-invocation: true
+argument-hint: "[max]"
 effort: max
 ---
 
@@ -11,6 +12,13 @@ Run once at the end of a chat session. The goal: judge the session's work
 against **what the user asked for**, not against what Claude remembers or
 claims it did. Memory drifts and compaction loses wording; the transcript
 does not.
+
+**Mode** (from the arguments: `$ARGUMENTS`):
+
+- No argument: **fast**. The bug review in step 3 runs at `high`.
+- `max`: **full**. The bug review runs at `max` (many reviewer agents; slow).
+
+Everything else is the same in both modes.
 
 Rules for the whole run:
 
@@ -67,7 +75,8 @@ Run these in parallel where possible:
      reality. Re-run the check when it is cheap.
    - Leftovers: debug prints, TODOs, temp files, dead code, commented-out
      blocks, scaffolding from abandoned approaches.
-2. **Bugs:** invoke the `code-review` skill with args `max` on the change set.
+2. **Bugs:** invoke the `code-review` skill on the change set, with args `high`
+   in fast mode or `max` in full mode.
    It only reports and applies no fixes. If it is unavailable, do a careful
    correctness pass yourself: edge cases, error paths, callers.
 3. **Redundancy (spawn one subagent; give it the change set, not your conclusions):**
