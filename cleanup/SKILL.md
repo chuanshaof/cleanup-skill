@@ -26,7 +26,9 @@ then report.
    whether the code does what the user asked for this session. Fix them.
 2. **Redundancy:** remove code that duplicates an existing helper (search the
    repo), logic repeated within the change, dead code left behind, and
-   needless abstraction.
+   needless abstraction. For each new function, `git grep -n` 2-3 distinctive
+   terms from it (names, literals, call patterns) to find existing code that
+   already does the same job.
 3. **Docs:** update the README, comments, docstrings and help text that
    describe the changed behavior, including files the commits did not touch.
 
