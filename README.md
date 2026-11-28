@@ -26,7 +26,9 @@ Then type `/cleanup` at the end of a session.
    questions.
 3. It reviews the change set: is each request done, partial or missing; any
    scope creep; are constraints respected; do chat claims match reality;
-   leftovers. It also runs the `code-review` skill at `max` for bugs.
+   leftovers. A separate agent searches the repo for redundancy (re-implemented
+   helpers, duplication, code made dead by the change). It also runs the
+   `code-review` skill at `max` for bugs.
 4. It reports findings and applies only the fixes you pick.
 
 Runs at max effort, so it is expensive. Use once per session.

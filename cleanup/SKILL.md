@@ -70,10 +70,20 @@ Run these in parallel where possible:
 2. **Bugs:** invoke the `code-review` skill with args `max` on the change set.
    It only reports and applies no fixes. If it is unavailable, do a careful
    correctness pass yourself: edge cases, error paths, callers.
-3. **Simplicity:** reuse of existing helpers, duplicated logic, needless
-   abstraction, stdlib over custom code. Do **not** invoke `simplify`, because
-   it applies fixes without approval; review with the same lens and report
-   only.
+3. **Redundancy (spawn one subagent; give it the change set, not your conclusions):**
+   For each function, block or type added or changed this session:
+   - Search the repo (Grep/Glob by name, signature, distinctive literals and
+     call patterns) for existing code that does the same thing. Flag new code
+     that re-implements an existing helper, util or type.
+   - Flag duplication inside the change set itself (same logic written twice).
+   - Flag custom code the stdlib, platform or an already-installed dependency
+     covers.
+   - Flag needless indirection: single-implementation interfaces, wrappers that
+     only forward, config for values that never change.
+   - Flag code made dead by this session's changes (old paths no longer called).
+   Each finding names both locations (new file:line, existing file:line) and
+   the replacement. Report only; the subagent edits nothing. Do **not** invoke
+   `simplify` instead, because it applies fixes without approval.
 
 Verify each finding against the code before reporting it. Drop anything you
 cannot point to a line for.
@@ -89,7 +99,7 @@ One report, most severe first:
 - [unanswered] <question>
 
 ## Findings
-1. <file:line> <severity: bug|scope|leftover|simplify> <problem>. Fix: <one line>.
+1. <file:line> <severity: bug|scope|leftover|redundant> <problem>. Fix: <one line>.
 ```
 
 End with a numbered list of the proposed fixes.
