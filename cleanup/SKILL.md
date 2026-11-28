@@ -1,6 +1,6 @@
 ---
 name: cleanup
-description: Review the code this session committed, remove redundancy, and update the docs to match. One pass, fixes applied directly; never commits or pushes.
+description: Review the code this session committed, remove redundancy, and update the docs to match. One pass, fixes applied directly; never commits or pushes unless asked.
 disable-model-invocation: true
 ---
 
