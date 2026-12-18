@@ -1,6 +1,6 @@
-# cleanup
+# Moved to as a skill for Handyman plugin: https://github.com/chuanshaof/handyman
 
-Moved to as a skill for Handyman plugin: https://github.com/chuanshaof/handyman
+# cleanup
 
 A Claude Code skill. Type `/cleanup` at the end of a session and Claude will,
 in one pass:
